@@ -2,11 +2,6 @@ import express from "express";
 import dotenv from "dotenv/config";
 import mongoose from "mongoose";
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("connected successfully"))
-  .catch((e) => console.error(e));
-
 // instantiate express
 const app = express();
 
@@ -106,10 +101,23 @@ const Todo = mongoose.model("Todo", todoSchema);
 // })
 
 // 1. Read All
+
+// api endpoints
 app.get("/", async (req, res) => {
-  const todos = await Todo.find().sort({ date: -1 });
+  const todos = await Todo.find();
   res.render("home", { todos });
 });
+
+app.get("/create", async (req, res) => {
+  const todo = {
+    title: req.body.title,
+    description: "somedescription....",
+  };
+
+  await Todo.create(todo);
+  res.json("todo created");
+}); 
+
 
 
 // 2. Create
@@ -146,6 +154,13 @@ app.delete("/todo/:id", async (req, res) => {
   }
 });
 
-app.listen(8080, () =>
-  console.log("Server is running at http://localhost:8080"),
-);
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("connected to database");
+
+    app.listen(4000, () =>
+      console.log(`Server is running at http://localhost:4000`),
+    );
+  })
+  .catch((e) => console.error(`${e}: error while connecting to database`));
